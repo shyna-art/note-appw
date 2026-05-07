@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+
+<body>
+
+<form method="POST" novalidate class="signup-form">
+  <h3 align="center" id="signup-text">SSign Up</h3>
+
+
+  <div class="form-container">
+      <p class="create-acc">Create your account</p>
+      <p class="create-acc-desc">Enter your information below to get started</p>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          type="email"
+          class="form-control {% if errors and errors.get('email') %}is-invalid{% endif %}"
+          id="email"
+          name="email"
+          placeholder="Enter email"
+          value="{{ (data.get('email') if data else '') }}"
+        />
+        {% if errors and errors.get('email') %}
+          <div class="invalid-feedback">{{ errors.get('email') }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="firstName">First Name</label>
+        <input
+          type="text"
+          class="form-control {% if errors and errors.get('firstName') %}is-invalid{% endif %}"
+          id="firstName"
+          name="firstName"
+          placeholder="Enter first name"
+          value="{{ (data.get('firstName') if data else '') }}"
+        />
+        {% if errors and errors.get('firstName') %}
+          <div class="invalid-feedback">{{ errors.get('firstName') }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">Last Name</label>
+        <input
+          type="text"
+          class="form-control {% if errors and errors.get('lastName') %}is-invalid{% endif %}"
+          id="lastName"
+          name="lastName"
+          placeholder="Enter last name"
+          value="{{ (data.get('lastName') if data else '') }}"
+        />
+        {% if errors and errors.get('lastName') %}
+          <div class="invalid-feedback">{{ errors.get('lastName') }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="password1">Password</label>
+        <input
+          type="password"
+          class="form-control {% if errors and errors.get('password1') %}is-invalid{% endif %}"
+          id="password1"
+          name="password1"
+          placeholder="Enter Password"
+        />
+        {% if errors and errors.get('password1') %}
+          <div class="invalid-feedback">{{ errors.get('password1') }}</div>
+        {% endif %}
+
+      </div>
+
+      <div class="form-group">
+        <label for="password2">Confirm Password</label>
+        <input
+          type="password"
+          class="form-control {% if errors and errors.get('password2') %}is-invalid{% endif %}"
+          id="password2"
+          name="password2"
+          placeholder="Confirm Password"
+        />
+        {% if errors and errors.get('password2') %}
+          <div class="invalid-feedback">{{ errors.get('password2') }}</div>
+        {% endif %}
+      </div>
+
+      <br />
+      <button type="submit" class="btn btn-primary">Submit</button>
+
+      <p class="login-sign-up">Already have an acount?<a href="/login"> Login</a></p>
+  </div>
+
+</form>
+
+</body>
+
+
+<style>
+
+
+  h3{
+    font-size: 2rem;
+    padding: .5rem;
+  }
+
+  .create-acc{
+    font-size: 2rem;
+    font-weight: bold;
+  }
+  
+  .create-acc-desc{
+        padding: 0 0 1rem 0;
+        font-size: 1.2rem;
+  }
+
+  #signup-text{
+    background-color: #790000;
+    color: white !important;
+
+  }
+  
+  body{
+    overflow: visible !important;
+  }
+
+  .signup-form{
+    margin:10rem 10rem 0 10rem;
+    background-color: white;
+    border: solid black 2px;
+  }
+
+.signup-form .form-container{
+    margin:0 2rem !important;
+    padding: 1rem 5rem;
+
+  }
+
+  .login-sign-up{
+    padding: 1rem;
+    font-size: 1.2rem;
+    justify-self: center;
+}
+
+
+  .login-sign-up a{
+    text-decoration: none;
+    color: #790000;
+    font-weight: bold;
+
+  }
+
+
+</style>
+
+
+
+
+{% endblock %}

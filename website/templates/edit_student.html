@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Edit Student{% endblock %}
+{% block content %}
+
+
+
+<div class="page-header">
+  <h3 class="page-title">Edit Student Information</h3>
+  <p class="lead">Update the student details</p>
+</div>
+
+<form method="POST">
+  <div class="form-section">
+    <div class="form-section-header">Personal Information</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="first_name">First Name</label>
+        <input
+          type="text"
+          class="form-control"
+          id="first_name"
+          name="first_name"
+          value="{{ student.first_name }}"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="last_name">Last Name</label>
+        <input
+          type="text"
+          class="form-control"
+          id="last_name"
+          name="last_name"
+          value="{{ student.last_name }}"
+          required
+        >
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        class="form-control"
+        id="email"
+        name="email"
+        value="{{ student.email }}"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label>Student ID</label>
+      <input type="text" class="form-control" value="{{ student.student_number }}" disabled>
+      <small class="form-text">Student ID cannot be changed</small>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-section-header">Contact Information</div>
+
+    <div class="form-group">
+      <label for="address">Address</label>
+      <input
+        type="text"
+        class="form-control"
+        id="address"
+        name="address"
+        value="{{ student.address or '' }}"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="contact">Contact</label>
+      <input
+        type="tel"
+        class="form-control"
+        id="contact"
+        name="contact"
+        value="{{ student.contact_number or '' }}"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="section">Section</label>
+      <select class="form-control" name="section" required>
+        <option value="">-- Select Section --</option>
+        <option value="IT101P" {% if student.section == "IT101P" %}selected{% endif %}>IT101P</option>
+        <option value="IT102P" {% if student.section == "IT102P" %}selected{% endif %}>IT102P</option>
+        <option value="CS101" {% if student.section == "CS101" %}selected{% endif %}>CS101</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <button type="button"
+                class="btn btn-secondary"
+                onclick="window.history.back()">
+            Cancel
+        </button>
+  </div>
+</form>
+
+<style>
+    .container{
+        margin: 1rem 15rem;
+    }
+
+    .page-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: black;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .contact-and-section{
+        display: flex;
+        height: 100%;
+        position: relative;
+        gap: 1rem;
+        justify-content: space-between;
+
+    }
+
+    .form-section-header{
+        background-color: #8b0000;
+        color: white;
+        padding: 1rem;
+        border-left: none;
+    }
+
+
+    .form-section{
+        border: solid black 2px;
+        flex: 1;
+        margin-bottom: 1rem;
+        background-color: white;
+    }
+
+    .form-group{
+        margin: 1rem 2rem;
+    }
+
+    .form-group.section{
+        width: 100%;
+    }
+
+    .form-actions{
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .form-section.section{
+        border: solid black 2px;
+        flex: 1;
+        margin-bottom: 1rem;
+        background-color: white;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,1148 @@
+{% extends "base.html" %}
+{% block title %}Student Attendance Management{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="header-content">
+    <h1 class="page-title">
+      <i class="fa fa-users page-title-icon"></i>
+      Student Attendance
+    </h1>
+    <p class="page-subtitle">Manage student attendance records and status</p>
+  </div>
+  
+  <!-- Action Buttons -->
+  <div class="header-actions">
+    <!-- <a href="javascript:history.back()" class="btn btn-back">
+      <i class="fa fa-arrow-left"></i>
+      <span class="btn-text">Back</span>
+    </a> -->
+    <a href="{{ url_for('views.create_student') }}" class="btn btn-primary create">
+      <i class="fa fa-user-plus"></i>
+      <span class="btn-text">Create Student</span>
+    </a>
+  </div>
+</div>
+<form method="POST" id="attendance-form">
+<!-- Date Selection Card -->
+<div class="card control-card">
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="fa fa-calendar-alt"></i>
+      Attendance Date Selection
+    </h3>
+  </div>
+  <div class="card-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fa fa-calendar-check"></i>
+            Select Date
+          </label>
+          <input type="date"
+                 name="attendance_date"
+                 class="form-control date-input"
+                 value="{{ today_date }}"
+                 required>
+        </div>
+        
+        <!-- Section Filter -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fa fa-filter"></i>
+            Filter by Section
+          </label>
+          <div class="section-filter">
+            <a href="{{ url_for('views.list_students') }}" class="section-btn active">
+              All Students
+            </a>
+            <a href="{{ url_for('views.list_students', section='IT101P') }}" class="section-btn">
+              <span class="section-code">IT101P</span>
+            </a>
+            <a href="{{ url_for('views.list_students', section='IT102P') }}" class="section-btn">
+              <span class="section-code">IT102P</span>
+            </a>
+          
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+
+<!-- Students Table Card -->
+<div class="card students-card">
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="fa fa-list"></i>
+      Student List
+      <span class="badge student-count">{{ students|length }} students</span>
+    </h3>
+  </div>
+  
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table students-table">
+        <thead>
+          <tr>
+            <th class="student-id-col">
+              <i class="fa fa-id-card"></i>
+              Student ID
+            </th>
+            <th class="student-name-col">
+              <i class="fa fa-user"></i>
+              Name
+            </th>
+            <th class="attendance-col">
+              <i class="fa fa-clipboard-check"></i>
+              Attendance Status
+            </th>
+            <th class="actions-col">
+              <i class="fa fa-cog"></i>
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          <tr class="student-row" data-student-id="{{ student.id }}">
+            <td class="student-id">
+              <span class="id-badge">{{ student.student_number }}</span>
+            </td>
+            <td class="student-name">
+              <div class="name-primary">{{ student.first_name }} {{ student.last_name }}</div>
+              {% if student.section %}
+              <div class="name-secondary">
+                <span class="section-tag">{{ student.section }}</span>
+              </div>
+              {% endif %}
+            </td>
+            <td class="attendance-options">
+              <div class="attendance-buttons">
+                <div class="attendance-option present-option">
+                  <input type="radio" 
+                         name="attendance_{{ student.id }}" 
+                         value="present" 
+                         id="present_{{ student.id }}"
+                         required>
+                  <label for="present_{{ student.id }}" class="attendance-label present">
+                    <i class="fa fa-check-circle"></i>
+                    <span>Present</span>
+                  </label>
+                </div>
+                
+                <div class="attendance-option late-option">
+                  <input type="radio" 
+                         name="attendance_{{ student.id }}" 
+                         value="late" 
+                         id="late_{{ student.id }}">
+                  <label for="late_{{ student.id }}" class="attendance-label late">
+                    <i class="fa fa-clock"></i>
+                    <span>Late</span>
+                  </label>
+                </div>
+                
+                <div class="attendance-option absent-option">
+                  <input type="radio" 
+                         name="attendance_{{ student.id }}" 
+                         value="absent" 
+                         id="absent_{{ student.id }}">
+                  <label for="absent_{{ student.id }}" class="attendance-label absent">
+                    <i class="fa fa-times-circle"></i>
+                    <span>Absent</span>
+                  </label>
+                </div>
+              </div>
+            </td>
+            <td class="actions">
+              <div class="action-buttons">
+                <a href="{{ url_for('views.edit_student', student_id=student.id) }}"
+                   class="btn-action edit-btn"
+                   title="Edit Student">
+                  <i class="fa fa-edit"></i>
+                  <span>Edit</span>
+                </a>
+                <button type="button" 
+                        class="btn-action delete-btn"
+                        data-student-id="{{ student.id }}"
+                        data-student-name="{{ student.first_name }} {{ student.last_name }}"
+                        title="Delete Student">
+                  <i class="fa fa-trash-alt"></i>
+                  <span>Delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        
+      </table>
+      
+      {% if not students %}
+      <div class="empty-state">
+        <div class="empty-icon">
+          <i class="fa fa-user-slash"></i>
+        </div>
+        <h3>No Students Found</h3>
+        <p>No students are currently registered in the system.</p>
+        <a href="{{ url_for('views.create_student') }}" class="btn btn-primary">
+          <i class="fa fa-user-plus"></i>
+          Create First Student
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+    <div class="card-actions">
+      <button type="submit" form="attendance-form" class="btn btn-submit">
+        <i class="fa fa-paper-plane"></i>
+        Submit Attendance
+      </button>
+    </div>
+</div>
+</form>
+<!-- Confirmation Modal -->
+<div class="modal" id="confirmationModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Update Attendance</h3>
+      <button type="button" class="modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-icon">
+        <i class="fa fa-exclamation-triangle"></i>
+      </div>
+      <div class="modal-message">
+        <p id="modalText"></p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="modalCancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="modalConfirm">Continue</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// Student List JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('attendance-form');
+  const modal = document.getElementById('confirmationModal');
+  const modalText = document.getElementById('modalText');
+  const modalCancel = document.getElementById('modalCancel');
+  const modalConfirm = document.getElementById('modalConfirm');
+  
+  // Form submission with confirmation
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const dateInput = form.querySelector('input[name="attendance_date"]').value;
+    
+    // Validate if all students have attendance marked
+    const radioGroups = form.querySelectorAll('input[type="radio"]');
+    const groups = {};
+    
+    radioGroups.forEach(radio => {
+      const name = radio.name;
+      if (!groups[name]) {
+        groups[name] = false;
+      }
+      if (radio.checked) {
+        groups[name] = true;
+      }
+    });
+    
+    const allMarked = Object.values(groups).every(marked => marked);
+    
+    if (!allMarked) {
+      showNotification('warning', 'Please mark attendance for all students before submitting.');
+      return;
+    }
+    
+    // Check existing attendance
+    fetch(`/admin/check-attendance?date=${dateInput}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.exists) {
+          modalText.textContent = `Attendance for ${dateInput} already exists. Do you want to update it?`;
+          modal.classList.add('active');
+          
+          modalConfirm.onclick = function() {
+            modal.classList.remove('active');
+            form.submit();
+          };
+        } else {
+          form.submit();
+        }
+      })
+      .catch(() => {
+        showNotification('error', 'Error checking attendance records.');
+      });
+  });
+  
+  // Modal close handlers
+  modalCancel.addEventListener('click', function() {
+    modal.classList.remove('active');
+  });
+  
+  document.querySelector('.modal-close').addEventListener('click', function() {
+    modal.classList.remove('active');
+  });
+  
+  // Delete student buttons
+  const deleteButtons = document.querySelectorAll('.delete-btn');
+  deleteButtons.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const studentId = this.dataset.studentId;
+      const studentName = this.dataset.studentName;
+      
+      if (confirm(`Are you sure you want to delete "${studentName}"? This action cannot be undone.`)) {
+        fetch(`/admin/delete-student/${studentId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            showNotification('success', 'Student deleted successfully.');
+            setTimeout(() => {
+              location.reload();
+            }, 1500);
+          } else {
+            showNotification('error', 'Error deleting student.');
+          }
+        })
+        .catch(() => {
+          showNotification('error', 'Error deleting student.');
+        });
+      }
+    });
+  });
+  
+  // Quick attendance marking
+  const attendanceLabels = document.querySelectorAll('.attendance-label');
+  attendanceLabels.forEach(label => {
+    label.addEventListener('click', function() {
+      const parentRow = this.closest('.student-row');
+      if (parentRow) {
+        parentRow.classList.add('marked');
+        setTimeout(() => {
+          parentRow.classList.remove('marked');
+        }, 300);
+      }
+    });
+  });
+  
+  // Helper function to show notifications
+  function showNotification(type, message) {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+      <div class="notification-content">
+        <i class="fa fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+        <span>${message}</span>
+      </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+      notification.classList.add('fade-out');
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 300);
+    }, 3000);
+  }
+  
+  // Add notification styles
+  const style = document.createElement('style');
+  style.textContent = `
+    .notification {
+      position: fixed;
+      top: 100px;
+      right: 20px;
+      background: white;
+      border-radius: 10px;
+      padding: 15px 20px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+      z-index: 10000;
+      animation: slideInRight 0.3s ease;
+      border-left: 4px solid;
+      max-width: 400px;
+    }
+    
+    .notification-success {
+      border-color: #27ae60;
+      background: linear-gradient(135deg, #fff, #f5fff8);
+    }
+    
+    .notification-warning {
+      border-color: #f39c12;
+      background: linear-gradient(135deg, #fff, #fffaf5);
+    }
+    
+    .notification-error {
+      border-color: #e74c3c;
+      background: linear-gradient(135deg, #fff, #fff5f5);
+    }
+    
+    .notification-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .notification-content i {
+      font-size: 1.2rem;
+    }
+    
+    .notification-success .notification-content i {
+      color: #27ae60;
+    }
+    
+    .notification-warning .notification-content i {
+      color: #f39c12;
+    }
+    
+    .notification-error .notification-content i {
+      color: #e74c3c;
+    }
+    
+    .fade-out {
+      animation: fadeOut 0.3s ease forwards;
+    }
+    
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes fadeOut {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+});
+</script>
+
+<style>
+    /* Student List & Attendance Page Styles */
+
+/* Page Header */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.header-content {
+  flex: 1;
+  min-width: 300px;
+}
+
+.page-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: black;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.page-title-icon {
+  color: #800000;
+  font-size: 2rem;
+}
+
+.page-subtitle {
+  font-size: 1.1rem;
+  color: #7f8c8d;
+  font-weight: 400;
+}
+
+.header-actions {
+  display: flex;
+
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.btn-back {
+  background: #f8f9fa;
+  color: #2c3e50;
+  border: 2px solid #5e5e5e;
+    padding: 0.40rem 2.5rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1.2rem;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+  background: #e9ecef;
+  transform: translateX(-3px);
+  text-decoration: none;
+  color: #2c3e50;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #800000, #a52a2a);
+  color: white;
+  border: none;
+    padding: 0.75rem 2.5rem;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.3s ease;
+  box-shadow: 0 4px 15px rgba(128, 0, 0, 0.2);
+}
+
+.btn-primary.create{
+  border-radius: 0px;
+  transition: .3s !important;
+  border: 2px solid black;
+}
+
+.btn-primary.create:hover{
+  border-radius: 0px;
+  color: black;
+  background: white;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #a52a2a, #8b0000);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(128, 0, 0, 0.3);
+  text-decoration: none;
+  color: white;
+}
+
+/* Control Card */
+.control-card {
+  background: white;
+  border: 2px black solid;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 30px;
+  border-radius: 0;
+}
+
+.control-card .card-header {
+  background-color: #800000;
+  padding: 15px 25px;
+  border-bottom: 2px solid #800000;
+
+}
+
+.control-card .card-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+  background-color: #800000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.control-card .card-body {
+
+}
+
+.form-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.form-group {
+  flex: 1;
+  border: none !important;
+  min-width: 250px !important;
+}
+.form-group label{
+  border-right: none !important;
+}
+
+.form-label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-weight: 600 !important;
+  color: #34495e !important;
+  align-self: center;
+  margin-bottom: 10px !important;
+  font-size: 1rem !important;
+}
+
+.date-input {
+  width: 100% !important;
+  max-width: 250px !important;
+  padding: 12px 15px !important;
+  border: 2px solid #e9ecef !important;
+  border-radius: 8px !important;
+  font-size: 1rem !important;
+  transition: all 0.3s ease !important;
+  background: white !important;
+}
+
+.date-input:focus {
+  outline: none !important;
+  border-color: #800000 !important;
+  box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.1) !important;
+}
+
+/* Section Filter */
+.section-filter {
+  display: flex !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+
+.section-btn {
+  padding: 8px 16px !important;
+  background: #f8f9fa !important;
+  border: 2px solid #e9ecef !important;
+  border-radius: 8px !important;
+  text-decoration: none !important;
+  color: #2c3e50 !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+}
+
+.section-btn.active {
+  background: #800000;
+  color: white;
+  border-color: #800000;
+}
+
+.section-btn:hover {
+  background: #e9ecef;
+  text-decoration: none;
+  color: #2c3e50;
+}
+
+.section-btn.active:hover {
+  background: #a52a2a;
+  color: white;
+}
+
+.section-code {
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+}
+
+/* Students Card */
+.students-card {
+  background: white;
+  border: 2px solid black;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border-radius: 0;
+}
+.container{
+  margin: 1rem 10rem;  
+}
+
+.students-card .card-header {
+  padding: 20px 25px;
+  border-bottom: 1px solid #eef2f7;
+  background-color: #800000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.students-card .card-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-count {
+  background:white;
+  color: #800000;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: bold;
+  margin-left: 25px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  justify-content: end;
+}
+
+.btn-submit {
+  background:white;
+  color: black;
+  border: none;
+  padding: 12px 24px;
+  font-weight: bold;
+  display: flex;
+  font-size: 1rem;
+  margin: 0 20px 20px 20px;
+  gap: 10px;
+  border: 2px solid black;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-submit:hover {
+  background: white;
+  transform: translateY(-2px);
+
+}
+
+/* Students Table */
+.students-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 0;
+}
+
+.students-table thead th {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  color: #2c3e50;
+  font-weight: 600;
+  padding: 18px 15px;
+  border-bottom: 2px solid #e9ecef;
+  vertical-align: middle;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.students-table tbody tr {
+  transition: all 0.3s ease;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.students-table tbody tr:hover {
+  background: rgba(128, 0, 0, 0.02);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.students-table td {
+  padding: 20px 15px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f5f7fa;
+}
+
+/* Student ID Column */
+.student-id {
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.id-badge {
+  background: rgba(128, 0, 0, 0.1);
+  color: #800000;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+/* Student Name Column */
+.student-name {
+  min-width: 200px;
+}
+
+.name-primary {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 4px;
+}
+
+.name-secondary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-tag {
+  background: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* Attendance Options */
+.attendance-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.attendance-option {
+  flex: 1;
+  min-width: 80px;
+}
+
+.attendance-option input[type="radio"] {
+  display: none;
+}
+
+.attendance-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 0px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  font-weight: 500;
+  font-size: 0.9rem;
+  background: #f8f9fa;
+  color: #6c757d;
+  text-align: center;
+  height: 45px;
+}
+
+.attendance-label.present {
+  border-color: rgba(76, 175, 80, 0.3);
+
+  color: #4CAF50;
+}
+
+.attendance-label.late {
+  border-color: rgba(255, 152, 0, 0.3);
+  color: #FF9800;
+}
+
+.attendance-label.absent {
+  border-color: rgba(244, 67, 54, 0.3);
+  color: #F44336;
+}
+
+.attendance-label:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.attendance-option input[type="radio"]:checked + .attendance-label {
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.attendance-option input[type="radio"]:checked + .attendance-label.present {
+  background: linear-gradient(135deg, #4CAF50, #66BB6A);
+  border-color: #4CAF50;
+}
+
+.attendance-option input[type="radio"]:checked + .attendance-label.late {
+  background: linear-gradient(135deg, #FF9800, #FFB74D);
+  border-color: #FF9800;
+}
+
+.attendance-option input[type="radio"]:checked + .attendance-label.absent {
+  background: linear-gradient(135deg, #F44336, #EF5350);
+  border-color: #F44336;
+}
+
+/* Actions Column */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  
+}
+
+.btn-action {
+  flex: 1;
+  padding: 10px 15px;
+  border-radius: 0px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+  border-color: rgba(52, 152, 219, 0.3);
+}
+
+.edit-btn:hover {
+  background: #3498db;
+  color: white;
+  transform: translateY(-2px);
+  text-decoration: none;
+  box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+}
+
+.delete-btn {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  border-color: rgba(231, 76, 60, 0.3);
+}
+
+.delete-btn:hover {
+  background: #e74c3c;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.2);
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  color: #bdc3c7;
+  margin-bottom: 20px;
+}
+
+.empty-state h3 {
+  font-size: 1.5rem;
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+.empty-state p {
+  color: #7f8c8d;
+  margin-bottom: 30px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Confirmation Modal */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 15px;
+  width: 90%;
+  max-width: 500px;
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  padding: 20px 25px;
+  border-bottom: 1px solid #eef2f7;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #95a5a6;
+  cursor: pointer;
+  padding: 5px;
+  transition: color 0.3s ease;
+}
+
+.modal-close:hover {
+  color: #e74c3c;
+}
+
+.modal-body {
+  padding: 30px 25px;
+  text-align: center;
+}
+
+.modal-icon {
+  font-size: 3rem;
+  color: #f39c12;
+  margin-bottom: 20px;
+}
+
+.modal-message p {
+  font-size: 1.1rem;
+  color: #34495e;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.modal-footer {
+  padding: 20px 25px;
+  border-top: 1px solid #eef2f7;
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  
+  .form-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  
+  .form-group {
+    min-width: 100%;
+  }
+  
+  .date-input {
+    max-width: 100%;
+  }
+  
+  .students-table {
+    display: block;
+    overflow-x: auto;
+  }
+  
+  .attendance-buttons {
+    flex-direction: column;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-title {
+    font-size: 1.8rem;
+  }
+  
+  .students-card .card-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .card-actions {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .btn-submit {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 576px) {
+  .page-title {
+    font-size: 1.6rem;
+  }
+  
+  .page-subtitle {
+    font-size: 1rem;
+  }
+  
+  .btn-primary,
+  .btn-back {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .section-filter {
+    justify-content: center;
+  }
+  
+  .section-btn {
+    flex: 1;
+    text-align: center;
+  }
+}
+</style>
+
+{% endblock %}

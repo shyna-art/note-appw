@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>{% block title %}Home{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='login_style.css') }}">
+  </head>
+
+  <body>
+      <nav class="navbar navbar-expand-lg navbar-dark">
+        <!-- Left: Logo and Brand -->
+        <div class="nav-brand-section">
+          <div class="logo-combo">
+            <img src="{{ url_for('static', filename='ShynaUniv.png') }}" alt="Shyna University" class="nav-logo-su">
+            <span class="logo-divider">|</span>
+            <img src="{{ url_for('static', filename='SamsShyna.png') }}" alt="SamsShyna" class="nav-logo-ss">
+          </div>
+
+        </div>
+
+        <!-- Center: Navigation Links -->
+<!-- Center: Navigation Links -->
+<div class="nav-center-section">
+  <div class="navbar-nav">
+    {% if user.is_authenticated %}
+      <!-- Dashboard Link -->
+      <a class="nav-link {% if request.endpoint == 'views.home' %}active{% endif %}" href="/">
+        <i class="nav-icon fa fa-tachometer-alt"></i>
+        <span class="nav-label">Dashboard</span>
+        <div class="nav-active-indicator"></div>
+      </a>
+      <div class="nav-separator"></div>
+      
+      <!-- Reports Link -->
+      <a class="nav-link {% if request.endpoint == 'views.attendance_reports' or 'reports' in request.endpoint %}active{% endif %}" 
+         href="/admin/attendance-reports">
+        <i class="nav-icon fa fa-chart-bar"></i>
+        <span class="nav-label">Attendance Reports</span>
+        <div class="nav-active-indicator"></div>
+      </a>
+      <div class="nav-separator"></div>
+      
+      <!-- Create Student Link -->
+      <a class="nav-link {% if request.endpoint == 'views.create_student' %}active{% endif %}" 
+         href="/admin/create-student">
+        <i class="nav-icon fa fa-user-plus"></i>
+        <span class="nav-label">Create Student</span>
+        <div class="nav-active-indicator"></div>
+      </a>
+      <div class="nav-separator"></div>
+      
+      <!-- Student List Link -->
+      <a class="nav-link {% if request.endpoint == 'views.list_students' %}active{% endif %}" 
+         href="/admin/list_students">
+        <i class="nav-icon fa fa-list"></i>
+        <span class="nav-label">List of Students</span>
+        <div class="nav-active-indicator"></div>
+      </a>
+      <div class="nav-separator"></div>
+      
+    {% else %}
+
+    {% endif %}
+  </div>
+</div>
+      <!-- <a class="nav-link" href="/logout">
+        <i class="nav-icon fa fa-sign-out-alt"></i>
+        <span class="nav-label">Logout</span>
+      </a> -->
+<div class="nav-right-section">
+  {% if user.is_authenticated %}
+    <!-- User Dropdown -->
+    <div class="user-dropdown">
+      <div class="user-trigger" id="userDropdown">
+        <div class="user-badge">
+          <div class="user-avatar">
+            <i class="fa fa-user-circle"></i>
+          </div>
+          <div class="user-details">
+            <span class="user-name">{{ user.name if user.name else user.email.split('@')[0] }}</span>
+            <span class="user-status">
+              <i class="fa fa-circle status-indicator"></i>
+              Admin
+            </span>
+          </div>
+          <i class="fa fa-chevron-down dropdown-chevron"></i>
+        </div>
+      </div>
+      
+      <!-- Dropdown Menu - UPDATED with higher z-index -->
+      <div class="dropdown-menu user-dropdown-menu">
+        <div class="dropdown-header">
+          <div class="dropdown-avatar">
+            <i class="fa fa-user-circle"></i>
+          </div>
+          <div class="dropdown-user-info">
+            <div class="dropdown-user-name">{{ user.name if user.name else user.email.split('@')[0] }}</div>
+            <div class="dropdown-user-email">{{ user.email }}</div>
+          </div>
+        </div>
+        
+        <div class="dropdown-divider"></div>
+        
+        <a href="/logout" class="dropdown-item logout-item">
+          <i class="fa fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+          
+          <!-- Mobile Toggle -->
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar">
+            <span class="hamburger">
+              <span class="bar"></span>
+              <span class="bar"></span>
+              <span class="bar"></span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+
+    <div class="container mt-4">
+      {% block content %}{% endblock %}
+    </div>
+
+    <script
+      src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+      integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
+      crossorigin="anonymous"
+    ></script>
+
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+      integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
+      crossorigin="anonymous"
+    ></script>
+
+
+    {% block javascript %}{% endblock %}
+  </body>
+
+  <style>
+
+  </style>
+</html>

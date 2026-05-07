@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboardStyle.css') }}">
+
+
+<div class="bg-maroon">sdsds</div>
+<div class="dashboard-container">
+  <!-- Dashboard Header -->
+  <!-- <div class="dashboard-header">
+    <h1 class="dashboard-title">Attendance Dashboard</h1>
+    <p class="dashboard-subtitle">Overview of daily and weekly attendance statistics</p>
+  </div> -->
+
+  <!-- Summary Cards -->
+  <div class="summary-section">
+    <!-- <h2 class="section-title">Today's Summary</h2> -->
+    <div class="summary-grid">
+      <!-- Present Card -->
+      <div class="summary-card card-present">
+        <div class="summary-card-icon">
+          <i class="fa fa-check-circle"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-value">{{ daily_counts.present }}</div>
+          <div class="summary-card-label">Present</div>
+          {% if daily_counts.total_students > 0 %}
+          <div class="summary-card-percentage">
+            <div class="percentage-bar">
+              <div class="percentage-fill" style="width: {{ (daily_counts.present / daily_counts.total_students * 100) | round(1) }}%"></div>
+            </div>
+            <span>{{ (daily_counts.present / daily_counts.total_students * 100) | round(1) }}%</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Late Card -->
+      <div class="summary-card card-late">
+        <div class="summary-card-icon">
+          <i class="fa fa-clock"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-value">{{ daily_counts.late }}</div>
+          <div class="summary-card-label">Late</div>
+          {% if daily_counts.total_students > 0 %}
+          <div class="summary-card-percentage">
+            <div class="percentage-bar">
+              <div class="percentage-fill" style="width: {{ (daily_counts.late / daily_counts.total_students * 100) | round(1) }}%"></div>
+            </div>
+            <span>{{ (daily_counts.late / daily_counts.total_students * 100) | round(1) }}%</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Absent Card -->
+      <div class="summary-card card-absent">
+        <div class="summary-card-icon">
+          <i class="fa fa-times-circle"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-value">{{ daily_counts.absent }}</div>
+          <div class="summary-card-label">Absent</div>
+          {% if daily_counts.total_students > 0 %}
+          <div class="summary-card-percentage">
+            <div class="percentage-bar">
+              <div class="percentage-fill" style="width: {{ (daily_counts.absent / daily_counts.total_students * 100) | round(1) }}%"></div>
+            </div>
+            <span>{{ (daily_counts.absent / daily_counts.total_students * 100) | round(1) }}%</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Total Card -->
+      <div class="summary-card card-total">
+        <div class="summary-card-icon">
+          <i class="fa fa-users"></i>
+        </div>
+        <div class="summary-card-content">
+          <div class="summary-card-value">{{ daily_counts.total_students }}</div>
+          <div class="summary-card-label">Total Students</div>
+          <div class="summary-card-date">{{ current_date }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <!-- <h2 class="section-title">Attendance Analytics</h2> -->
+    <div class="charts-grid">
+      <!-- Daily Chart -->
+      <div class="chart-container">
+        <div class="chart-frame">
+                  <div class="chart-header">
+                    <h3 class="chart-title">Daily Attendance</h3>
+                    <!-- <span class="chart-subtitle">Today's distribution</span> -->
+                  </div>
+                  <div class="chart-wrapper"
+                      id="dailyData"
+                      data-present="{{ daily_pct.present | default(0) }}"
+                      data-late="{{ daily_pct.late | default(0) }}"
+                      data-absent="{{ daily_pct.absent | default(0) }}">
+                    <canvas id="dailyChart"></canvas>
+                  </div>
+                  <div class="chart-legend">
+                    <div class="legend-item">
+                      <span class="legend-color" style="background-color: #4CAF50;"></span>
+                      <span class="legend-label">Present: {{ daily_pct.present | default(0) }}%</span>
+                    </div>
+                    <div class="legend-item">
+                      <span class="legend-color" style="background-color: #FF9800;"></span>
+                      <span class="legend-label">Late: {{ daily_pct.late | default(0) }}%</span>
+                    </div>
+                    <div class="legend-item">
+                      <span class="legend-color" style="background-color: #F44336;"></span>
+                      <span class="legend-label">Absent: {{ daily_pct.absent | default(0) }}%</span>
+                    </div>
+                  </div>
+        </div>
+
+      </div>
+
+      <!-- Weekly Chart -->
+      <div class="chart-container">
+        <div class="chart-frame">
+                  <div class="chart-header">
+          <h3 class="chart-title">Weekly Attendance</h3>
+          <!-- <span class="chart-subtitle">7-day average</span> -->
+        </div>
+        <div class="chart-wrapper"
+             id="weeklyData"
+             data-present="{{ weekly_pct.present | default(0) }}"
+             data-late="{{ weekly_pct.late | default(0) }}"
+             data-absent="{{ weekly_pct.absent | default(0) }}">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-color" style="background-color: #4CAF50;"></span>
+            <span class="legend-label">Present: {{ weekly_pct.present | default(0) }}%</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color" style="background-color: #FF9800;"></span>
+            <span class="legend-label">Late: {{ weekly_pct.late | default(0) }}%</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color" style="background-color: #F44336;"></span>
+            <span class="legend-label">Absent: {{ weekly_pct.absent | default(0) }}%</span>
+          </div>
+        </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="actions-section">
+    <!-- <h2 class="section-title">Quick Actions</h2> -->
+    <div class="actions-grid">
+      <a href="/admin/attendance-reports" class="action-card">
+        <div class="action-icon">
+          <i class="fa fa-bar-chart"></i>
+        </div>
+        <div class="action-content">
+          <h3 class="action-title">Attendance Reports</h3>
+          <p class="action-description">Generate detailed attendance reports and analytics</p>
+        </div>
+        <div class="action-arrow">
+          <i class="fa fa-chevron-right"></i>
+        </div>
+      </a>
+
+      <a href="/admin/create-student" class="action-card">
+        <div class="action-icon">
+          <i class="fa fa-user-plus"></i>
+        </div>
+        <div class="action-content">
+          <h3 class="action-title">Create Student</h3>
+          <p class="action-description">Add new students to the system</p>
+        </div>
+        <div class="action-arrow">
+          <i class="fa fa-chevron-right"></i>
+        </div>
+      </a>
+
+      <a href="/admin/list_students" class="action-card">
+        <div class="action-icon">
+          <i class="fa fa-users"></i>
+        </div>
+        <div class="action-content">
+          <h3 class="action-title">List of Students</h3>
+          <p class="action-description">View and manage all student records</p>
+        </div>
+        <div class="action-arrow">
+          <i class="fa fa-chevron-right"></i>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='dashboard_charts.js') }}"></script>
+
+
+<script>
+
+  // Enhanced Chart Configuration
+document.addEventListener('DOMContentLoaded', function() {
+    // Modern color scheme
+    const chartColors = {
+        present: '#4CAF50',
+        late: '#FF9800',
+        absent: '#F44336',
+        background: 'rgba(255, 255, 255, 0.1)',
+        border: 'rgba(255, 255, 255, 0.2)'
+    };
+
+    // Daily Chart
+    const dailyCard = document.getElementById('dailyData');
+    if (dailyCard) {
+        const dailyPresent = parseFloat(dailyCard.dataset.present) || 0;
+        const dailyLate = parseFloat(dailyCard.dataset.late) || 0;
+        const dailyAbsent = parseFloat(dailyCard.dataset.absent) || 0;
+
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        new Chart(dailyCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Present', 'Late', 'Absent'],
+                datasets: [{
+                    data: [dailyPresent, dailyLate, dailyAbsent],
+                    backgroundColor: [
+                        chartColors.present,
+                        chartColors.late,
+                        chartColors.absent
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverBorderWidth: 3,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                animation: {
+                    animateScale: true,
+                    animateRotate: true,
+                    duration: 1500,
+                    easing: 'easeOutQuart'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(44, 62, 80, 0.9)',
+                        titleFont: {
+                            size: 14,
+                            family: "'Segoe UI', Roboto, sans-serif"
+                        },
+                        bodyFont: {
+                            size: 14,
+                            family: "'Segoe UI', Roboto, sans-serif"
+                        },
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.label}: ${context.raw}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Weekly Chart
+    const weeklyCard = document.getElementById('weeklyData');
+    if (weeklyCard) {
+        const weeklyPresent = parseFloat(weeklyCard.dataset.present) || 0;
+        const weeklyLate = parseFloat(weeklyCard.dataset.late) || 0;
+        const weeklyAbsent = parseFloat(weeklyCard.dataset.absent) || 0;
+
+        const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+        new Chart(weeklyCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Present', 'Late', 'Absent'],
+                datasets: [{
+                    data: [weeklyPresent, weeklyLate, weeklyAbsent],
+                    backgroundColor: [
+                        chartColors.present,
+                        chartColors.late,
+                        chartColors.absent
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverBorderWidth: 3,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    animateScale: true,
+                    animateRotate: true,
+                    duration: 1500,
+                    easing: 'easeOutQuart'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(44, 62, 80, 0.9)',
+                        titleFont: {
+                            size: 14,
+                            family: "'Segoe UI', Roboto, sans-serif"
+                        },
+                        bodyFont: {
+                            size: 14,
+                            family: "'Segoe UI', Roboto, sans-serif"
+                        },
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.label}: ${context.raw}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Animate percentage bars
+    const percentageBars = document.querySelectorAll('.percentage-fill');
+    percentageBars.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 300);
+    });
+});
+</script>
+
+
+{% endblock %}

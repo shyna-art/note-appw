@@ -1,0 +1,1456 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/attendance_reports.css') }}">
+
+<div class="header-desc">
+          <h1 class="page-title">
+          <i class="fa fa-chart-bar"></i>
+          Attendance Reports
+        </h1>
+        <p class="page-subtitle">View and manage attendance records</p>
+
+</div>
+
+<div class="attendance-reports-container">
+    <!-- Page Header -->
+    <div class="attendance-reports-container-containe">
+        <div class="reports-header">
+
+
+    </div>
+
+    <!-- Filter Controls Card -->
+    <div class="card filter-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          Filter Options
+        </h3>
+      </div>
+      <div class="card-body">
+        <form method="GET" class="filter-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">
+                <i class="fa fa-calendar"></i>
+                Select Date
+              </label>
+              <input type="date" 
+                    name="date" 
+                    value="{{ selected_date }}"
+                    class="date-input"
+                    required>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">
+                <i class="fa fa-eye"></i>
+                View Mode
+              </label>
+              <div class="view-buttons">
+                <button type="submit" class="view-btn daily-btn">
+                  <i class="fa fa-calendar-day"></i>
+                  Daily View
+                </button>
+                <a href="{{ url_for('views.attendance_reports', date=selected_date, week='true') }}"
+                  class="view-btn weekly-btn">
+                  <i class="fa fa-calendar-week"></i>
+                  Weekly View
+                </a>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- Reports Table Card -->
+    <div class="card reports-card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fa fa-list-alt"></i>
+          Attendance Records
+          <span class="records-count">{{ present|length + late|length + absent|length }} records</span>
+        </h3>
+        <div class="card-actions">
+          <!-- <button class="btn btn-export">
+            <i class="fa fa-download"></i>
+            Export
+          </button> --> 
+        </div>
+      </div>
+            <div class="card-body">
+        <div class="status-filter-buttons">
+          <button class="status-btn status-present active" data-status="all">
+            <div class="status-indicator present"></div>
+            <span class="status-label">All Students</span>
+            <span class="status-count">{{ present|length + late|length + absent|length }}</span>
+          </button>
+          
+          <button class="status-btn status-present" data-status="present">
+            <div class="status-indicator present"></div>
+            <span class="status-label">Present</span>
+            <span class="status-count">{{ present|length }}</span>
+          </button>
+          
+          <button class="status-btn status-late" data-status="late">
+            <div class="status-indicator late"></div>
+            <span class="status-label">Late</span>
+            <span class="status-count">{{ late|length }}</span>
+          </button>
+          
+          <button class="status-btn status-absent" data-status="absent">
+            <div class="status-indicator absent"></div>
+            <span class="status-label">Absent</span>
+            <span class="status-count">{{ absent|length }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- All Students Table (Default) -->
+        <div class="status-table active" id="table-all">
+          <div class="table-header">
+            <h4 class="table-title">
+              <i class="fa fa-users"></i>
+              All Students
+            </h4>
+            <div class="table-summary">
+              <span class="summary-item present">
+                <i class="fa fa-check-circle"></i>
+                {{ present|length }} Present
+              </span>
+              <span class="summary-item late">
+                <i class="fa fa-clock"></i>
+                {{ late|length }} Late
+              </span>
+              <span class="summary-item absent">
+                <i class="fa fa-times-circle"></i>
+                {{ absent|length }} Absent
+              </span>
+            </div>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table attendance-table">
+              <thead>
+                <tr>
+                  <th class="student-col">
+                    <i class="fa fa-user"></i>
+                    Student
+                  </th>
+                  <th class="date-col">
+                    <i class="fa fa-calendar-alt"></i>
+                    Date
+                  </th>
+                  <th class="status-col">
+                    <i class="fa fa-clipboard-check"></i>
+                    Status
+                  </th>
+                  <th class="actions-col edit-mode">
+                    <i class="fa fa-cog"></i>
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Present Students -->
+                {% for s in present %}
+                <tr class="attendance-row present-row" 
+                    data-student-id="{{ s.id }}" 
+                    data-date="{{ s.date.strftime('%Y-%m-%d') }}" 
+                    data-status="present">
+                  <td class="student-cell">
+                    <div class="student-name">{{ s.name }}</div>
+                    {% if s.section %}
+                    <div class="student-section">
+                      <span class="section-badge">{{ s.section }}</span>
+                    </div>
+                    {% endif %}
+                  </td>
+                  <td class="date-cell">
+                    <div class="date-display">{{ s.date.strftime('%B %d, %Y') }}</div>
+                    <div class="day-display">{{ s.date.strftime('%A') }}</div>
+                  </td>
+                  <td class="status-cell">
+                    <span class="status-badge present">
+                      <i class="fa fa-check-circle"></i>
+                      Present
+                    </span>
+                  </td>
+                  <td class="actions-cell edit-mode">
+                    <div class="action-buttons">
+                      <button class="btn-action edit-status" data-action="edit">
+                        <i class="fa fa-edit"></i>
+                        Change
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+                
+                <!-- Late Students -->
+                {% for s in late %}
+                <tr class="attendance-row late-row" 
+                    data-student-id="{{ s.id }}" 
+                    data-date="{{ s.date.strftime('%Y-%m-%d') }}" 
+                    data-status="late">
+                  <td class="student-cell">
+                    <div class="student-name">{{ s.name }}</div>
+                    {% if s.section %}
+                    <div class="student-section">
+                      <span class="section-badge">{{ s.section }}</span>
+                    </div>
+                    {% endif %}
+                  </td>
+                  <td class="date-cell">
+                    <div class="date-display">{{ s.date.strftime('%B %d, %Y') }}</div>
+                    <div class="day-display">{{ s.date.strftime('%A') }}</div>
+                  </td>
+                  <td class="status-cell">
+                    <span class="status-badge late">
+                      <i class="fa fa-clock"></i>
+                      Late
+                    </span>
+                  </td>
+                  <td class="actions-cell edit-mode">
+                    <div class="action-buttons">
+                      <button class="btn-action edit-status" data-action="edit">
+                        <i class="fa fa-edit"></i>
+                        Change
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+                
+                <!-- Absent Students -->
+                {% for s in absent %}
+                <tr class="attendance-row absent-row" 
+                    data-student-id="{{ s.id }}" 
+                    data-date="{{ s.date.strftime('%Y-%m-%d') }}" 
+                    data-status="absent">
+                  <td class="student-cell">
+                    <div class="student-name">{{ s.name }}</div>
+                    {% if s.section %}
+                    <div class="student-section">
+                      <span class="section-badge">{{ s.section }}</span>
+                    </div>
+                    {% endif %}
+                  </td>
+                  <td class="date-cell">
+                    <div class="date-display">{{ s.date.strftime('%B %d, %Y') }}</div>
+                    <div class="day-display">{{ s.date.strftime('%A') }}</div>
+                  </td>
+                  <td class="status-cell">
+                    <span class="status-badge absent">
+                      <i class="fa fa-times-circle"></i>
+                      Absent
+                    </span>
+                  </td>
+                  <td class="actions-cell edit-mode">
+                    <div class="action-buttons">
+                      <button class="btn-action edit-status" data-action="edit">
+                        <i class="fa fa-edit"></i>
+                        Change
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+                
+                {% if not present and not late and not absent %}
+                <tr class="empty-row">
+                  <td colspan="4">
+                    <div class="empty-state">
+                      <i class="fa fa-clipboard-list"></i>
+                      <h4>No Attendance Records</h4>
+                      <p>No attendance data found for the selected date.</p>
+                    </div>
+                  </td>
+                </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Present Students Table (Hidden) -->
+        <div class="status-table" id="table-present">
+          <div class="table-header">
+            <h4 class="table-title">
+              <i class="fa fa-check-circle text-success"></i>
+              Present Students
+            </h4>
+            <span class="table-subtitle">{{ present|length }} students</span>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table attendance-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in present %}
+                <tr>
+                  <td>{{ s.name }}</td>
+                  <td>{{ s.date.strftime('%b %d, %Y') }}</td>
+                  <td>{{ s.date.strftime('%I:%M %p') if s.date else 'N/A' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="3" class="text-center">No present records</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Late Students Table (Hidden) -->
+        <div class="status-table" id="table-late">
+          <div class="table-header">
+            <h4 class="table-title">
+              <i class="fa fa-clock text-warning"></i>
+              Late Students
+            </h4>
+            <span class="table-subtitle">{{ late|length }} students</span>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table attendance-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Date</th>
+                  <th>Arrival Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in late %}
+                <tr>
+                  <td>{{ s.name }}</td>
+                  <td>{{ s.date.strftime('%b %d, %Y') }}</td>
+                  <td>{{ s.date.strftime('%I:%M %p') if s.date else 'N/A' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="3" class="text-center">No late records</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Absent Students Table (Hidden) -->
+        <div class="status-table" id="table-absent">
+          <div class="table-header">
+            <h4 class="table-title">
+              <i class="fa fa-times-circle text-danger"></i>
+              Absent Students
+            </h4>
+            <span class="table-subtitle">{{ absent|length }} students</span>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table attendance-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Date</th>
+                  <th>Section</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in absent %}
+                <tr>
+                  <td>{{ s.name }}</td>
+                  <td>{{ s.date.strftime('%b %d, %Y') }}</td>
+                  <td>{{ s.section if s.section else 'N/A' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="3" class="text-center">No absent records</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Status Modal -->
+    <div class="modal" id="editStatusModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <i class="fa fa-edit"></i>
+            Change Attendance Status
+          </h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="student-info">
+            <div class="student-avatar">
+              <i class="fa fa-user-circle"></i>
+            </div>
+            <div class="student-details">
+              <h4 id="modalStudentName">-</h4>
+              <p id="modalStudentDate">-</p>
+            </div>
+          </div>
+          
+          <div class="status-options">
+            <div class="status-option">
+              <input type="radio" name="newStatus" value="present" id="statusPresent">
+              <label for="statusPresent" class="status-label present">
+                <i class="fa fa-check-circle"></i>
+                <span>Present</span>
+              </label>
+            </div>
+            
+            <div class="status-option">
+              <input type="radio" name="newStatus" value="late" id="statusLate">
+              <label for="statusLate" class="status-label late">
+                <i class="fa fa-clock"></i>
+                <span>Late</span>
+              </label>
+            </div>
+            
+            <div class="status-option">
+              <input type="radio" name="newStatus" value="absent" id="statusAbsent">
+              <label for="statusAbsent" class="status-label absent">
+                <i class="fa fa-times-circle"></i>
+                <span>Absent</span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="modal-note">
+            <i class="fa fa-info-circle"></i>
+            <span>This will update the attendance record permanently.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-cancel">Cancel</button>
+          <button class="btn btn-save">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<style>
+
+  body{
+    overflow: scroll !important;
+
+  }
+  /* Attendance Reports CSS */
+
+/* Base Container */
+.attendance-reports-container {
+  max-width: 1400px;
+  margin: 0 auto 0 auto;
+  padding: 0;
+  border-radius: 0;
+  border: 2px solid black;
+}
+
+/* Page Header */
+.reports-header {
+  display: flex;
+  background-color: #800000;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 30px;
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.header-content {
+  flex: 1;
+}
+
+.page-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: black;
+
+  display: flex;
+  align-items: center;
+
+
+}
+
+.header-desc{
+    margin: 0 17rem;
+    margin-bottom: 8px;
+}
+
+.page-title i {
+  color: #800000;
+}
+
+.page-subtitle {
+
+  font-size: 1.1rem;
+  color: #505050;
+  font-weight: 400;
+}
+
+.btn-back {
+  background: #f8f9fa;
+  color: #2c3e50;
+  border: 2px solid #e9ecef;
+  padding: 10px 20px;
+  border-radius: 0;
+  font-weight: 500;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+  background: #e9ecef;
+
+  text-decoration: none;
+  color: #2c3e50;
+}
+
+/* Filter Card */
+.filter-card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 30px;
+  border: 1px solid #eef2f7;
+}
+
+
+
+ .card-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-card .card-body {
+  padding: 25px;
+}
+
+.filter-form {
+  width: 100%;
+}
+
+.form-row {
+  display: flex;
+  gap: 30px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.form-group {
+  flex: 1;
+  min-width: 300px;
+  border: none;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #34495e;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+}
+
+.date-input {
+  width: 100%;
+  max-width: 300px;
+  padding: 12px 15px;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: #800000;
+  box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.1);
+}
+
+.view-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.view-btn {
+  padding: 0 20px;
+  border-radius: 0;
+  font-weight: 500;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+
+
+.daily-btn:hover {
+  background: linear-gradient(135deg, #a52a2a, #8b0000);
+  text-decoration: none;
+  color: white;
+}
+
+.weekly-btn {
+  background: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+  border-color: rgba(52, 152, 219, 0.3);
+}
+
+.weekly-btn:hover {
+  background: #800000;
+  color: white;
+  text-decoration: none;
+}
+
+/* Status Filter Card */
+.status-filter-card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 30px;
+  border: 1px solid #eef2f7;
+}
+
+.card-header {
+  padding: 20px 25px;
+  border-bottom: 1px solid #eef2f7;
+  display: flex;
+  background-color:#800000 !important;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.btn-edit {
+  background: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+  border: 2px solid rgba(52, 152, 219, 0.3);
+  padding: 10px 20px;
+  border-radius: 0;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-edit:hover {
+  background: #3498db;
+  color: white;
+}
+
+.btn-edit.active {
+  background: #3498db;
+  color: white;
+  box-shadow: 0 4px 15px rgba(52, 152, 219, 0.2);
+}
+
+.status-filter-buttons {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.status-btn {
+  flex: 1;
+  min-width: 200px;
+  background: white;
+  border: 2px solid #eef2f7;
+  border-radius: 0;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.status-btn:hover {
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.status-btn.active {
+  border-color: #800000;
+  background: #800000;
+
+  box-shadow: 0 8px 25px rgba(128, 0, 0, 0.1);
+}
+
+.status-btn.active .status-label,
+.status-btn.active .status-count{
+  color: white;
+}
+
+.status-indicator {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.status-indicator.present {
+  background: linear-gradient(135deg, #4CAF50, #66BB6A);
+}
+
+.status-indicator.late {
+  background: linear-gradient(135deg, #FF9800, #FFB74D);
+}
+
+.status-indicator.absent {
+  background: linear-gradient(135deg, #F44336, #EF5350);
+}
+
+
+.status-btn:hover .status-label,
+.status-btn:hover .status-count{
+  color: white;
+}
+
+.status-btn:hover .status-label{
+  color: white;
+}
+
+
+.status-label {
+  flex: 1;
+  background: transparent;
+  font-weight: 600;
+  color: black;
+  padding: 1rem;
+  font-size: .8rem;
+}
+
+.status-count {
+  color: black;
+  padding: 6px 12px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  min-width: 40px;
+  text-align: center;
+}
+
+/* Reports Card */
+.reports-card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid #eef2f7;
+}
+
+.reports-card .card-header {
+  padding: 20px 25px;
+  border-bottom: 1px solid #eef2f7;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.records-count {
+  color: #800000;
+  background: white;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
+.btn-export {
+  background: linear-gradient(135deg, #27ae60, #229954);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-export:hover {
+  background: linear-gradient(135deg, #229954, #1e8449);
+}
+
+.reports-card .card-body {
+  padding: 25px;
+}
+
+/* Status Tables */
+.status-table {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.status-table.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.table-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.table-subtitle {
+  color: #7f8c8d;
+  font-size: 0.95rem;
+}
+
+.table-summary {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.summary-item.present {
+  background: rgba(76, 175, 80, 0.1);
+  color: #4CAF50;
+}
+
+.summary-item.late {
+  background: rgba(255, 152, 0, 0.1);
+  color: #FF9800;
+}
+
+.summary-item.absent {
+  background: rgba(244, 67, 54, 0.1);
+  color: #F44336;
+}
+
+/* Attendance Table */
+.attendance-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 0;
+}
+
+.attendance-table thead th {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  color: #2c3e50;
+  font-weight: 600;
+  padding: 18px 15px;
+  border-bottom: 2px solid #e9ecef;
+  vertical-align: middle;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.attendance-table tbody tr {
+  transition: all 0.3s ease;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.attendance-table tbody tr:hover {
+  background: rgba(128, 0, 0, 0.02);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.attendance-table td {
+  padding: 20px 15px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f5f7fa;
+}
+
+.student-cell {
+  min-width: 200px;
+}
+
+.student-name {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 4px;
+}
+
+.student-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-badge {
+  background: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+  padding: 3px 10px;
+  border-radius: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.date-cell {
+  min-width: 150px;
+}
+
+.date-display {
+  font-weight: 500;
+  color: #2c3e50;
+  margin-bottom: 4px;
+}
+
+.day-display {
+  font-size: 0.85rem;
+  color: #7f8c8d;
+}
+
+.status-cell {
+  min-width: 120px;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 0px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-badge.present {
+  background: rgba(76, 175, 80, 0.1);
+  color: #4CAF50;
+}
+
+.status-badge.late {
+  background: rgba(255, 152, 0, 0.1);
+  color: #FF9800;
+}
+
+.status-badge.absent {
+  background: rgba(244, 67, 54, 0.1);
+  color: #F44336;
+}
+
+.actions-cell {
+  min-width: 150px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-action {
+  padding: 8px 12px;
+  border-radius: 0px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.form-group label{
+  border: none !important;
+}
+
+.edit-status {
+  background: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+  border-color: rgba(52, 152, 219, 0.3);
+}
+
+.edit-status:hover {
+  background: #3498db;
+  color: white;
+}
+
+.edit-mode {
+  display: table-cell; /* or just remove this whole .edit-mode block */
+}
+.edit-mode.show {
+  display: table-cell;
+}
+.empty-row td {
+  padding: 60px 20px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-state i {
+  font-size: 3rem;
+  color: #bdc3c7;
+  margin-bottom: 20px;
+}
+
+.empty-state h4 {
+  font-size: 1.3rem;
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+.empty-state p {
+  color: #7f8c8d;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* Status Row Colors */
+.present-row {
+  background: rgba(76, 175, 80, 0.03);
+  border-left: 4px solid #4CAF50;
+}
+
+.late-row {
+  background: rgba(255, 152, 0, 0.03);
+  border-left: 4px solid #FF9800;
+}
+
+.absent-row {
+  background: rgba(244, 67, 54, 0.03);
+  border-left: 4px solid #F44336;
+}
+
+/* ===============================
+   MODAL - Attendance Status Editor
+   Matches institutional maroon/cream design
+   =============================== */
+
+.modal {
+  display: none !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: rgba(0, 0, 0, 0.55) !important;
+  z-index: 99999 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  backdrop-filter: blur(3px) !important;
+}
+
+.modal.active {
+  display: flex !important;
+}
+
+/* ---- Modal Box ---- */
+.modal-content {
+  background: #fdf6f0 !important; /* cream — matches dashboard bg */
+  border-radius: 0 !important;
+  width: 90% !important;
+  max-width: 480px !important;
+  border: 2px solid black !important;
+  animation: modalDrop 0.25s ease !important;
+  overflow: hidden !important;
+ /* matches your UI font */
+}
+
+@keyframes modalDrop {
+  from {
+    opacity: 0 !important;
+    transform: translateY(-20px) !important;
+  }
+  to {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+}
+
+/* ---- Modal Header ---- */
+.modal-header {
+  background: #800000 !important;
+  padding: 18px 24px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  border-bottom: none !important;
+}
+
+.modal-title {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+
+}
+
+.modal-title i {
+  font-size: 1rem !important;
+  color: #f5c6c6 !important;
+}
+
+.modal-close {
+  background: transparent !important;
+  border: 2px solid rgba(255,255,255,0.4) !important;
+  color: #ffffff !important;
+  font-size: 1.1rem !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  border-radius: 0 !important;
+  transition: background 0.2s ease !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+}
+
+.modal-close:hover {
+  background: rgba(255,255,255,0.2) !important;
+  border-color: white !important;
+}
+
+/* ---- Modal Body ---- */
+.modal-body {
+  padding: 28px 24px 20px !important;
+  background: #fdf6f0 !important;
+}
+
+/* ---- Student Info Block ---- */
+.student-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  margin-bottom: 24px !important;
+  padding: 14px 16px !important;
+  background: #ffffff !important;
+  border: 2px solid #800000 !important;
+  border-left: 6px solid #800000 !important;
+}
+
+.student-avatar {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 0 !important;
+  background: #800000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 1.6rem !important;
+  color: white !important;
+  flex-shrink: 0 !important;
+}
+
+.student-details h4 {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: #2c1a1a !important;
+  margin: 0 0 4px 0 !important;
+
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+}
+
+.student-details p {
+  color: #800000 !important;
+  font-size: 0.85rem !important;
+  margin: 0 !important;
+
+}
+
+/* ---- Status Radio Options ---- */
+.status-options {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  margin-bottom: 20px !important;
+}
+
+.status-option {
+  position: relative !important;
+}
+
+.status-option input[type="radio"] {
+  display: none !important;
+}
+
+.status-option .status-label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 14px 18px !important;
+  border: 2px solid #e0d5cc !important;
+  background: #ffffff !important;
+  cursor: pointer !important;
+
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  transition: all 0.15s ease !important;
+  border-radius: 0 !important;
+  color: #2c1a1a !important;
+}
+
+.status-option .status-label i {
+  font-size: 1.1rem !important;
+}
+
+.status-option .status-label:hover {
+  background: #f5ede6 !important;
+  border-color: #800000 !important;
+}
+
+/* Present */
+.status-option input[value="present"]:checked + .status-label {
+  background: #4CAF50 !important;
+  border-color: #388E3C !important;
+  color: #ffffff !important;
+  box-shadow: 4px 4px 0 #2e7d32 !important;
+}
+
+/* Late */
+.status-option input[value="late"]:checked + .status-label {
+  background: #FF9800 !important;
+  border-color: #E65100 !important;
+  color: #ffffff !important;
+  box-shadow: 4px 4px 0 #bf360c !important;
+}
+
+/* Absent */
+.status-option input[value="absent"]:checked + .status-label {
+  background: #800000 !important;
+  border-color: #4a0000 !important;
+  color: #ffffff !important;
+  box-shadow: 4px 4px 0 #3a0000 !important;
+}
+
+/* Color dots on labels */
+.status-label.present i { color: #4CAF50 !important; }
+.status-label.late i    { color: #FF9800 !important; }
+.status-label.absent i  { color: #800000 !important; }
+
+.status-option input:checked + .status-label i {
+  color: #ffffff !important;
+}
+
+/* ---- Modal Note ---- */
+.modal-note {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 14px !important;
+  background: rgba(128,0,0,0.06) !important;
+  border-left: 3px solid #800000 !important;
+  font-size: 0.82rem !important;
+  color: #800000 !important;
+
+}
+
+.modal-note i {
+  flex-shrink: 0 !important;
+  font-size: 0.9rem !important;
+}
+
+/* ---- Modal Footer ---- */
+.modal-footer {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  padding: 16px 24px 20px !important;
+  background: #fdf6f0 !important;
+  border-top: 2px solid #e0d5cc !important;
+}
+
+.btn-cancel {
+  background: transparent !important;
+  color: #800000 !important;
+  border: 2px solid #800000 !important;
+  padding: 10px 22px !important;
+
+  font-weight: 700 !important;
+  font-size: 0.85rem !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  border-radius: 0 !important;
+  transition: all 0.15s ease !important;
+}
+
+.btn-cancel:hover {
+  background: #800000 !important;
+  color: #ffffff !important;
+}
+
+.btn-save {
+  background: #800000 !important;
+  color: #ffffff !important;
+  border: 2px solid #800000 !important;
+  padding: 10px 22px !important;
+
+  font-weight: 700 !important;
+  font-size: 0.85rem !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  border-radius: 0 !important;
+  transition: all 0.15s ease !important;
+  box-shadow: 3px 3px 0 #4a0000 !important;
+}
+
+.btn-save:hover {
+  background: #a52a2a !important;
+  border-color: #a52a2a !important;
+  box-shadow: 1px 1px 0 #4a0000 !important;
+  transform: translate(2px, 2px) !important;
+}
+.student-info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #f5f7fa;
+}
+
+.student-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #800000, #a52a2a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: white;
+}
+
+.student-details h4 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 5px;
+}
+
+.student-details p {
+  color: #7f8c8d;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.status-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.status-option input[type="radio"] {
+  display: none;
+}
+
+
+.view-btn {
+  background: white;
+  color: #800000;
+  border: 1px solid #800000;
+  transition: 0.2s ease;
+}
+
+.view-btn.active {
+  background: #800000 !important;
+  color: white !important;
+  border-color: #800000 !important;
+}
+
+.status-label.present {
+  border-color: rgba(76, 175, 80, 0.3);
+  color: #4CAF50;
+}
+
+.status-label.late {
+  border-color: rgba(255, 152, 0, 0.3);
+  color: #FF9800;
+}
+
+.status-label.absent {
+  border-color: rgba(244, 67, 54, 0.3);
+  color: #F44336;
+}
+ 
+</style>
+
+<script src="{{ url_for('static', filename='attendance_reports.js') }}"></script>
+{% endblock %}
